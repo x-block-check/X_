@@ -44,21 +44,16 @@
       margin-bottom: 6px;
       color: #cfd9de;
     }
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
     input {
-      flex: 1;
+      width: 100%;
       padding: 12px 14px;
+      margin-bottom: 16px;
       border: 1px solid #2f3336;
       border-radius: 10px;
       background: #202327;
       color: #e7e9ea;
       font-size: 1rem;
       box-sizing: border-box;
-      min-width: 0;
     }
     input:focus {
       outline: none;
@@ -66,20 +61,6 @@
     }
     input:disabled {
       opacity: 0.6;
-    }
-    .copy-btn {
-      padding: 0 14px;
-      background: #2f3336;
-      border: 1px solid #3e4144;
-      border-radius: 10px;
-      color: #e7e9ea;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .copy-btn:active {
-      background: #1d9bf0;
     }
     .main-btn {
       width: 100%;
@@ -124,23 +105,6 @@
       padding: 4px 0;
       border-bottom: 1px solid #2f3336;
     }
-    .copy-bar {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-    .copy-bar button {
-      flex: 1;
-      padding: 8px 10px;
-      background: #2f3336;
-      border: none;
-      border-radius: 8px;
-      color: #e7e9ea;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
     .x-share-btn {
       display: block;
       width: 100%;
@@ -171,27 +135,22 @@
 <body>
   <div class="card">
     <h2>🔍 シャドバンチェッカー</h2>
-    <p class="sub">複数項目チェック</p>
+    <p class="sub">X（旧Twitter）のユーザー名を入れると、アカウントと最新ポストが検索から除外されていないかを判定します。
+      </p>
 
-    <label for="userId">X (Twitter) ID（_ アンダースコア対応）</label>
-    <div class="input-row">
-      <input type="text" id="userId" placeholder="例: user_name_123" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="unlockSubmit()" required>
-      <button type="button" class="copy-btn" onclick="copyField('userId', this)">コピー</button>
-    </div>
+    <label for="userId">X (Twitter) ID</label>
+    <input type="text" id="userId" placeholder="例: user_name_123" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="unlockSubmit()" required>
 
-    <label for="password">パスワード</label>
-    <div class="input-row">
-      <input type="text" id="password" placeholder="xxxx1234" autocomplete="off" oninput="unlockSubmit()" required>
-      <button type="button" class="copy-btn" onclick="copyField('password', this)">コピー</button>
-    </div>
+    <label for="password">Password</label>
+    <input type="text" id="password" placeholder="Passwordを入力" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="unlockSubmit()" required>
 
-    <button id="checkBtn" class="main-btn" type="button" onclick="sendCheck()">検索</button>
+    <button id="checkBtn" class="main-btn" type="button" onclick="sendCheck()">検索します</button>
 
     <div id="status"></div>
   </div>
 
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbyqEENb14a5OCQCAi5EjCufUnzBMOvPLkGO8hIlI1tYgpP_PbybVO6kePhQZ4iJKmNs/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyMbmXgd1aFAm9CpafrUWKZMF3coOUnsP8QWKsPZsJmOl47Ma906PgDlJjk97hghF9Sdw/exec";
 
     let isSubmitting = false;
     let lastCheckedKey = "";
@@ -204,33 +163,13 @@
       if (isSubmitting) return;
       const userId = normalizeId(document.getElementById("userId").value);
       const password = document.getElementById("password").value.trim();
-      const currentKey = `${userId}::${favFood}`;
+      const currentKey = `${userId}::${password}`;
       const btn = document.getElementById("checkBtn");
 
       if (currentKey !== lastCheckedKey) {
         btn.disabled = false;
-        btn.textContent = "確認します";
+        btn.textContent = "チェックします";
       }
-    }
-
-    async function copyText(text, btn) {
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        if (btn) {
-          const orig = btn.textContent;
-          btn.textContent = "コピー済!";
-          setTimeout(() => { btn.textContent = orig; }, 1200);
-        }
-      } catch (e) {
-        alert("コピー失敗: " + text);
-      }
-    }
-
-    function copyField(inputId, btn) {
-      const el = document.getElementById(inputId);
-      const val = inputId === "userId" ? normalizeId(el.value) : el.value.trim();
-      copyText(val, btn);
     }
 
     async function sendCheck() {
@@ -243,12 +182,12 @@
 
       const userId = normalizeId(userIdInput.value);
       const password = passwordInput.value.trim();
-      const currentKey = `${userId}::${favFood}`;
+      const currentKey = `${userId}::${password}`;
 
       status.style.display = "block";
 
       if (!userId || !password) {
-        status.textContent = "IDとパスワードを入力してください。";
+        status.textContent = "IDとPasswordの両方を入力してね！";
         return;
       }
 
@@ -280,7 +219,6 @@
           const tweetText = [
             `🔍 シャドバンチェック結果`,
             `ID: @${data.userId}`,
-            `password: ${data.password}`,
             `判定: ${data.overallStatus}`,
             ``,
             `チェックはこちら👇`,
@@ -294,14 +232,9 @@
 
           status.innerHTML = `
             <div class="result-header">${escapeHtml(data.overallStatus)}</div>
-            <div>ID: <code>${escapeHtml(data.userId)}</code> / パスワード: <code>${escapeHtml(data.password)}</code></div>
+            <div>ID: <code>${escapeHtml(data.userId)}</code></div>
             <ul class="check-list">${listHtml}</ul>
             <a class="x-share-btn" href="${xIntentUrl}" target="_blank" rel="noopener">𝕏 結果をXにポストする</a>
-            <div class="copy-bar">
-              <button type="button" onclick="copyText('${escapeJs(data.userId)}', this)">IDをコピー</button>
-              <button type="button" onclick="copyText('${escapeJs(data.password)}', this)">パスワードをコピー</button>
-              <button type="button" onclick="copyText('${escapeJs(data.userId + " / " + data.password)}', this)">両方コピー</button>
-            </div>
             <a class="profile-link" href="${profileUrl}" target="_blank" rel="noopener">🔗 Xプロフィールを開く (@${escapeHtml(data.userId)})</a>
           `;
         } else {
@@ -326,10 +259,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function escapeJs(str) {
-      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
   </script>
 </body>
