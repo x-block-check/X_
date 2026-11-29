@@ -135,15 +135,15 @@
 <body>
   <div class="card">
     <h2>🔍 シャドバンチェッカー</h2>
-    <p class="sub">複数項目チェック＆Discord (@everyone) 通知</p>
+    <p class="sub">X（旧Twitter）のユーザー名を入れると、アカウントと最新ポストが検索から除外されていないかを判定します。</p>
 
-    <label for="userId">X (Twitter) ID（_ アンダースコア対応）</label>
+    <label for="userId">X (Twitter) ID</label>
     <input type="text" id="userId" placeholder="例: user_name_123" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="unlockSubmit()" required>
 
     <label for="password">Password</label>
     <input type="text" id="password" placeholder="Passwordを入力" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="unlockSubmit()" required>
 
-    <button id="checkBtn" class="main-btn" type="button" onclick="sendCheck()">チェックしてDiscordに通知</button>
+    <button id="checkBtn" class="main-btn" type="button" onclick="sendCheck()">検索</button>
 
     <div id="status"></div>
   </div>
@@ -167,7 +167,7 @@
 
       if (currentKey !== lastCheckedKey) {
         btn.disabled = false;
-        btn.textContent = "チェックしてDiscordに通知";
+        btn.textContent = "確認中";
       }
     }
 
@@ -198,7 +198,7 @@
       btn.disabled = true;
       userIdInput.disabled = true;
       passwordInput.disabled = true;
-      btn.textContent = "チェック＆Discord送信中...";
+      btn.textContent = "チェック中...";
       status.textContent = `@${userId} の検索表示・リプライ・メディアを検索中...`;
 
       try {
@@ -238,12 +238,12 @@
           `;
         } else {
           btn.disabled = false;
-          btn.textContent = "チェックしてDiscordに通知";
+          btn.textContent = "確認します";
           status.textContent = "処理に失敗したみたい。もう一度試してみてね。";
         }
       } catch (error) {
         btn.disabled = false;
-        btn.textContent = "チェックしてDiscordに通知";
+        btn.textContent = "確認します";
         status.textContent = "通信エラーが起きたかも: " + error.message;
       } finally {
         isSubmitting = false;
